@@ -1,11 +1,12 @@
-const express=require('express');
-const mongoose=require('mongoose');
-const router=express.Router(); 
+const express = require('express');
+const mongoose = require('mongoose');
+const router = express.Router();
 
-router.get('/tour',async(req,res)=>{
-    try {
+// GET all tours
+router.get('/tour', async (req, res) => {
+  try {
     const collection = mongoose.connection.db.collection("tours");
-    const data = await collection.find({}).toArray(); // fetch all docs
+    const data = await collection.find({}).toArray();
     res.json(data);
   } catch (err) {
     console.error("Error fetching data:", err);
@@ -13,13 +14,16 @@ router.get('/tour',async(req,res)=>{
   }
 });
 
-
+// POST new tour
 router.post("/tour", async (req, res) => {
   try {
-
     const collection = mongoose.connection.db.collection("tours");
 
-    // Insert data coming from body
+    // ✅ Require tour_id
+    if (!req.body.tour_id) {
+      return res.status(400).json({ error: "tour_id is required for insert" });
+    }
+
     const result = await collection.insertOne(req.body);
 
     res.status(201).json({
@@ -32,34 +36,33 @@ router.post("/tour", async (req, res) => {
   }
 });
 
-
+// PUT update tour
 router.put("/tour/:id", async (req, res) => {
   try {
     const collection = mongoose.connection.db.collection("tours");
     const id = req.params.id;
 
-    // update the tour by id
-  const result = await collection.updateOne(
-  { tour_id: parseInt(id) },   
-  { $set: req.body }
-);
+    const result = await collection.updateOne(
+      { tour_id: parseInt(id) },
+      { $set: req.body }
+    );
+
     res.status(200).json({
       message: "✅ Data updated successfully",
       modifiedCount: result.modifiedCount,
     });
-    console.log(result);
   } catch (err) {
     console.error("Error in updating data:", err);
     res.status(500).json({ error: "Internal Server Error" });
   }
 });
 
+// DELETE tour
 router.delete("/tour/:id", async (req, res) => {
   try {
     const collection = mongoose.connection.db.collection("tours");
     const id = req.params.id;
 
-    // Delete the tour by tour_id
     const result = await collection.deleteOne({ tour_id: parseInt(id) });
 
     if (result.deletedCount === 0) {
@@ -70,18 +73,10 @@ router.delete("/tour/:id", async (req, res) => {
       message: "✅ Data deleted successfully",
       deletedCount: result.deletedCount,
     });
-
-    console.log(result);
   } catch (err) {
     console.error("Error in deleting data:", err);
     res.status(500).json({ error: "Internal Server Error" });
   }
 });
 
-
-
-
-
-
-
-module.exports=router;
+module.exports = router;
